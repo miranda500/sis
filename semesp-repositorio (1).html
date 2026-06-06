@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Repositório SEMESP · Agente Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060912;
+  --s1:#0d1526;
+  --s2:#111e35;
+  --s3:#162440;
+  --acc:#f59e0b;
+  --acc2:#fbbf24;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --red:#ef4444;
+  --text:#f0f4ff;
+  --muted:#8899bb;
+  --border:rgba(248,196,78,0.12);
+  --font:'Sora',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --r:10px;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden}
+
+/* ── Layout ── */
+.app{display:flex;height:100vh}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:280px;flex-shrink:0;
+  background:var(--s1);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-head{
+  padding:16px;
+  background:linear-gradient(135deg,#1a2a0a,#0d1a1f);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.logo-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--acc);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.logo h1{font-size:14px;font-weight:700;color:var(--acc);letter-spacing:-.01em}
+.logo p{font-size:10px;color:var(--muted);margin-top:1px}
+.sidebar-head p{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+
+.sidebar-search{
+  padding:10px 14px;border-bottom:1px solid var(--border);
+}
+.sidebar-search input{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:7px;padding:7px 10px;
+  font-family:var(--font);font-size:12px;color:var(--text);outline:none;
+}
+.sidebar-search input::placeholder{color:var(--muted)}
+.sidebar-search input:focus{border-color:var(--acc)}
+
+.cats{padding:10px 14px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+.portarias-list{flex:1;overflow-y:auto;padding:0 8px 12px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
+.portaria-item{
+  padding:9px 10px;border-radius:8px;margin-bottom:3px;cursor:pointer;
+  transition:background .15s;border:1px solid transparent;
+}
+.portaria-item:hover{background:var(--s2)}
+.portaria-item.active{background:var(--s3);border-color:var(--border)}
+.portaria-item .num{font-size:11px;font-weight:600;color:var(--acc);font-family:var(--mono)}
+.portaria-item .tema{font-size:12px;color:var(--text);margin-top:2px;line-height:1.4}
+.portaria-item .meta{font-size:10px;color:var(--muted);margin-top:3px;display:flex;gap:8px}
+.tag{
+  display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;
+  background:rgba(245,158,11,.12);color:var(--acc);border:1px solid rgba(245,158,11,.2);
+}
+.tag.azul{background:rgba(59,130,246,.12);color:#60a5fa;border-color:rgba(59,130,246,.2)}
+.tag.verde{background:rgba(16,185,129,.12);color:#34d399;border-color:rgba(16,185,129,.2)}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── Topbar ── */
+.topbar{
+  padding:12px 20px;
+  background:var(--s1);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.topbar-title{flex:1}
+.topbar-title h2{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-title p{font-size:11px;color:var(--muted);margin-top:1px}
+.btn-cfg{
+  background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);
+  color:var(--acc);border-radius:7px;padding:6px 14px;
+  font-size:12px;font-family:var(--font);cursor:pointer;transition:all .15s;
+}
+.btn-cfg:hover{background:rgba(245,158,11,.2)}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── Config ── */
+.cfg{
+  background:#0a1020;border-bottom:1px solid var(--border);
+  padding:14px 20px;flex-shrink:0;
+}
+.cfg h3{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:10px}
+.cfg-row{display:flex;gap:10px;margin-bottom:8px}
+.cfg-field{flex:1;display:flex;flex-direction:column;gap:3px}
+.cfg-field label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cfg-field input{
+  background:var(--s2);border:1px solid var(--border);border-radius:7px;
+  padding:7px 10px;color:var(--text);font-family:var(--mono);font-size:11px;outline:none;
+  transition:border-color .15s;
+}
+.cfg-field input:focus{border-color:var(--acc)}
+.cfg-bar{display:flex;align-items:center;gap:10px}
+.btn-save{
+  background:var(--acc);color:#000;border:none;border-radius:7px;
+  padding:7px 18px;font-size:12px;font-weight:700;font-family:var(--font);cursor:pointer;
+}
+.btn-save:hover{background:var(--acc2)}
+#cfgMsg{font-size:11px}
+
+/* ── Context banner ── */
+.ctx-banner{
+  margin:12px 20px 0;padding:10px 14px;
+  background:var(--s2);border:1px solid var(--border);border-radius:var(--r);
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.ctx-banner.hidden{display:none}
+.ctx-banner-icon{font-size:18px}
+.ctx-banner-text{flex:1}
+.ctx-banner-text strong{font-size:13px;color:var(--acc)}
+.ctx-banner-text p{font-size:11px;color:var(--muted);margin-top:1px}
+.btn-open{
+  background:transparent;border:1px solid var(--border);color:var(--acc);
+  border-radius:6px;padding:4px 10px;font-size:11px;font-family:var(--font);cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.btn-open:hover{border-color:var(--acc);background:rgba(245,158,11,.08)}
+
+/* ── Mensagens ── */
+.msgs{
+  flex:1;overflow-y:auto;padding:16px 20px;
+  display:flex;flex-direction:column;gap:14px;
+  scrollbar-width:thin;scrollbar-color:var(--s2) transparent;
+}
+.row{display:flex;gap:10px;animation:fi .25s ease}
+.row.me{flex-direction:row-reverse}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.av{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+}
+.row.ai .av{background:var(--acc);color:#000}
+.row.me .av{background:var(--s3);color:var(--muted);border:1px solid var(--border)}
+.bwrap{max-width:80%}
+.bub{
+  padding:10px 14px;border-radius:var(--r);
+  font-size:13.5px;line-height:1.7;
+}
+.row.ai .bub{background:var(--s2);border:1px solid var(--border);border-top-left-radius:3px}
+.row.me .bub{background:#1a3060;border:1px solid rgba(59,130,246,.2);border-top-right-radius:3px;color:var(--text)}
+.bub strong{color:var(--acc2)}
+.bub code{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px}
+
+.src-links{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.src-link{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;background:rgba(245,158,11,.08);
+  border:1px solid rgba(245,158,11,.2);border-radius:20px;
+  font-size:11px;color:var(--acc);text-decoration:none;
+  transition:all .15s;
+}
+.src-link:hover{background:rgba(245,158,11,.15);border-color:var(--acc)}
+
+/* Typing */
+.typing-row{display:flex;gap:10px}
+.typing-bub{
+  padding:12px 16px;background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);border-top-left-radius:3px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.dots{display:flex;align-items:center;gap:4px}
+.dots span{
+  width:6px;height:6px;background:var(--acc);border-radius:50%;
+  animation:bop 1.1s infinite;
+}
+.dots span:nth-child(2){animation-delay:.18s}
+.dots span:nth-child(3){animation-delay:.36s}
+@keyframes bop{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-4px);opacity:1}}
+.sts{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+
+/* ── Input ── */
+.inputbar{
+  padding:12px 20px;background:var(--s1);border-top:1px solid var(--border);
+  display:flex;gap:10px;align-items:flex-end;flex-shrink:0;
+}
+textarea{
+  flex:1;border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 14px;font-family:var(--font);font-size:13.5px;
+  color:var(--text);outline:none;resize:none;background:var(--s2);
+  min-height:44px;max-height:110px;line-height:1.5;transition:border-color .15s;
+}
+textarea:focus{border-color:var(--acc)}
+textarea::placeholder{color:var(--muted)}
+.btn-send{
+  width:44px;height:44px;border-radius:var(--r);background:var(--acc);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+.btn-send:hover{background:var(--acc2);transform:scale(1.05)}
+.btn-send:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn-send svg{width:18px;height:18px;fill:#000}
+
+.foot{
+  text-align:center;font-size:10px;color:var(--muted);
+  padding:5px;background:var(--s1);border-top:1px solid var(--border);flex-shrink:0;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Sidebar ── -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <div class="logo">
+        <div class="logo-icon">⚖️</div>
+        <div>
+          <h1>SEMESP · Portarias</h1>
+          <p style="font-size:10px;color:var(--muted)">Repositório Inteligente</p>
+        </div>
+      </div>
+      <p>20 portarias · DCNs · ENADE · SINAES · Reconhecimento · MEC/INEP</p>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="text" id="filtro" placeholder="🔍 Filtrar portarias..." oninput="filtrarLista(this.value)"/>
+    </div>
+
+    <div class="cats">📋 Portarias principais</div>
+    <div class="portarias-list" id="portariasList"></div>
+  </div>
+
+  <!-- ── Main ── -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title">
+        <h2>Agente Inteligente SEMESP</h2>
+        <p>Consulte portarias, normas e procedimentos de reconhecimento de cursos</p>
+      </div>
+      <div class="status-dot" id="statusDot" title="Aguardando configuração"></div>
+      <button class="btn-cfg" onclick="toggleCfg()">⚙ API Key</button>
+    </div>
+
+    <!-- Config -->
+    <div class="cfg" id="cfgPanel" style="display:none">
+      <h3>🔐 Anthropic API Key</h3>
+      <div class="cfg-row">
+        <div class="cfg-field" style="flex:2">
+          <label>API Key (Anthropic)</label>
+          <input id="cKey" type="password" placeholder="sk-ant-api03-..."/>
+        </div>
+        <div class="cfg-field" style="flex:1">
+          <label>Obter chave</label>
+          <a href="https://console.anthropic.com/settings/keys" target="_blank"
+            style="display:inline-block;margin-top:3px;font-size:11px;color:var(--acc)">
+            console.anthropic.com →
+          </a>
+        </div>
+      </div>
+      <div class="cfg-bar">
+        <button class="btn-save" onclick="saveCfg()">✓ Salvar</button>
+        <span id="cfgMsg"></span>
+      </div>
+    </div>
+
+    <!-- Context banner -->
+    <div class="ctx-banner hidden" id="ctxBanner">
+      <div class="ctx-banner-icon">📄</div>
+      <div class="ctx-banner-text">
+        <strong id="ctxTitle"></strong>
+        <p id="ctxDesc"></p>
+      </div>
+      <button class="btn-open" id="ctxLink" onclick="abrirPortaria()">Abrir PDF ↗</button>
+      <button class="btn-open" style="margin-left:4px" onclick="limparCtx()">✕</button>
+    </div>
+
+    <!-- Mensagens -->
+    <div class="msgs" id="msgs">
+      <div class="row ai">
+        <div class="av">AI</div>
+        <div class="bwrap">
+          <div class="bub">
+            Olá! Sou o <strong>Agente SEMESP</strong>, especializado em legislação de educação superior. 📚<br><br>
+            Tenho conhecimento sobre <strong>portarias de reconhecimento, avaliação de cursos, instrumentos do INEP, procedimentos do e-MEC</strong> e toda a legislação catalogada pelo SEMESP.<br><br>
+            👉 Clique em uma portaria no painel esquerdo para contexto específico, ou faça sua pergunta diretamente. Configure a <strong>API Key</strong> para respostas com Claude.
+          </div>
+          <div class="src-links">
+            <a class="src-link" href="https://www.semesp.org.br/legislacao/portarias/" target="_blank">📋 Todas as Portarias</a>
+            <a class="src-link" href="https://emec.mec.gov.br/" target="_blank">🔗 e-MEC</a>
+            <a class="src-link" href="https://www.gov.br/inep/pt-br" target="_blank">🏛 INEP</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="inputbar">
+      <textarea id="inp" placeholder="Pergunte sobre portarias, reconhecimento de cursos, instrumentos de avaliação..." rows="1"
+        onkeydown="onKey(event)" oninput="grow(this)"></textarea>
+      <button class="btn-send" id="sendBtn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="foot">Agente SEMESP · Claude (Anthropic) · Legislação educação superior brasileira · semesp.org.br</div>
+  </div>
+</div>
+
+<script>
+// ── Portarias cadastradas ──────────────────────────────────────────────────────
+const PORTARIAS = [
+  {
+    id:'p20-2017',
+    num:'Portaria MEC nº 20/2017',
+    tema:'Procedimentos e padrão decisório — reconhecimento, credenciamento e recredenciamento de IES',
+    tags:['Reconhecimento','Credenciamento'],
+    ano:2017,
+    url:'https://www.semesp.org.br/legislacao/portaria-mec-no-20-de-21-de-dezembro-de-2017/',
+    resumo:'Detalha os procedimentos e o padrão decisório dos processos de credenciamento e recredenciamento de IES, autorização, reconhecimento e renovação de reconhecimento de cursos superiores nas modalidades presencial e a distância.',
+    conteudo:`PORTARIA MEC Nº 20, DE 21 DE DEZEMBRO DE 2017
+Dispõe sobre os procedimentos e o padrão decisório dos processos de credenciamento e recredenciamento de Instituições de Educação Superior (IES) do sistema federal de ensino, sobre autorização, reconhecimento e renovação de reconhecimento de cursos superiores, bem como seus aditamentos, nas modalidades presencial e a distância.
+PONTOS PRINCIPAIS:
+- Define fluxo completo dos processos regulatórios no e-MEC
+- Estabelece prazos para análise de processos pela SERES/MEC
+- Regulamenta visitas in loco e comissões avaliadoras do INEP
+- Define critérios para deferimento e indeferimento de processos
+- Estabelece procedimentos para aditamentos de atos autorizativos
+- Trata de transformação de organização acadêmica`
+  },
+  {
+    id:'p23-2017',
+    num:'Portaria MEC nº 23/2017',
+    tema:'Fluxo dos processos de credenciamento, reconhecimento e renovação de reconhecimento',
+    tags:['Reconhecimento','e-MEC'],
+    ano:2017,
+    url:'https://www.semesp.org.br/legislacao/portaria-mec-no-23-de-21-de-dezembro-de-2017/',
+    resumo:'Revisa o fluxo dos processos de credenciamento e recredenciamento de IES e de autorização, reconhecimento e renovação de reconhecimento de cursos superiores, bem como seus aditamentos.',
+    conteudo:`PORTARIA MEC Nº 23, DE 21 DE DEZEMBRO DE 2017
+Revisa o fluxo dos processos regulatórios no sistema federal de ensino.
+PONTOS PRINCIPAIS:
+- Redesenha o fluxo processual no e-MEC
+- Define responsabilidades da SERES, INEP e IES
+- Estabelece etapas obrigatórias para cada tipo de processo
+- Regulamenta comunicação entre MEC e instituições
+- Alterada pela Portaria Normativa nº 742/2018`
+  },
+  {
+    id:'p742-2018',
+    num:'Portaria Normativa nº 742/2018',
+    tema:'Altera a Portaria nº 23/2017 — fluxos de credenciamento e reconhecimento',
+    tags:['Reconhecimento','Alteração'],
+    ano:2018,
+    url:'https://www.semesp.org.br/legislacao/portaria-normativa-n-742-de-2-de-agosto-de-2018/',
+    resumo:'Altera a Portaria Normativa nº 23, de 21 de dezembro de 2017, que dispõe sobre os fluxos dos processos de credenciamento e recredenciamento de IES e de autorização, reconhecimento e renovação de reconhecimento de cursos superiores.',
+    conteudo:`PORTARIA NORMATIVA Nº 742, DE 2 DE AGOSTO DE 2018
+Altera procedimentos de fluxo dos processos regulatórios.
+PONTOS PRINCIPAIS:
+- Modifica etapas específicas do fluxo do e-MEC
+- Atualiza prazos de determinadas fases processuais
+- Ajusta responsabilidades dos setores do MEC
+- Complementa a Portaria 23/2017`
+  },
+  {
+    id:'instrumento-avaliacao',
+    num:'Instrumento de Avaliação de Cursos de Graduação',
+    tema:'Indicadores para autorização, reconhecimento e renovação — presencial e EaD',
+    tags:['Avaliação','INEP'],
+    ano:2017,
+    url:'https://www.semesp.org.br/legislacao/portarias/',
+    resumo:'Aprova os indicadores do Instrumento de Avaliação de Cursos de Graduação para os atos de autorização, reconhecimento e renovação de reconhecimento nas modalidades presencial e a distância do SINAES.',
+    conteudo:`INSTRUMENTO DE AVALIAÇÃO DE CURSOS DE GRADUAÇÃO — INEP/MEC
+DIMENSÕES AVALIADAS:
+DIMENSÃO 1 — Organização Didático-Pedagógica
+- Políticas institucionais no âmbito do curso
+- Objetivos do curso
+- Perfil profissional do egresso
+- Estrutura curricular
+- Conteúdos curriculares
+- Metodologia
+- Estágio curricular supervisionado
+- Atividades complementares
+- TCC / Trabalho de conclusão
+- Apoio ao discente
+- Gestão do curso e processos de avaliação
+- CPA (Comissão Própria de Avaliação)
+
+DIMENSÃO 2 — Corpo Docente e Tutorial
+- Perfil do corpo docente
+- Experiência profissional do docente
+- Experiência no exercício da docência na educação básica
+- Regime de trabalho do corpo docente
+- Relação entre o número de docentes e de discentes
+- Funcionamento do colegiado de curso
+- Produção científica, cultural, artística ou tecnológica
+
+DIMENSÃO 3 — Infraestrutura
+- Espaço de trabalho para coordenação do curso
+- Sala de professores
+- Salas de aula
+- Acesso dos alunos a equipamentos de informática
+- Bibliografia básica por UC
+- Bibliografia complementar por UC
+- Periódicos especializados
+- Laboratórios didáticos especializados
+
+CONCEITOS: 1 (Insuficiente) a 5 (Excelente). Mínimo para aprovação: Conceito 3.`
+  },
+  {
+    id:'nota-tecnica-25-2025',
+    num:'Nota Técnica nº 25/2025 — SERES/MEC',
+    tema:'Procedimentos e prazos para renovação de reconhecimento de cursos de graduação',
+    tags:['Renovação','2025'],
+    ano:2025,
+    url:'https://www.semesp.org.br/legislacao/',
+    resumo:'Acolhe procedimentos e prazos para renovação de reconhecimento de cursos de graduação, publicada em 2025.',
+    conteudo:`NOTA TÉCNICA Nº 25/2025/CGRERCES/DIREG/SERES/MEC
+Procedimentos e prazos para renovação de reconhecimento de cursos de graduação.
+PONTOS PRINCIPAIS:
+- Define prazos atualizados para abertura de processos de renovação
+- Estabelece documentação obrigatória para 2025
+- Regulamenta uso do e-MEC para protocolo de renovação
+- Define cronograma de visitas in loco
+- Orienta sobre adequação ao CPC e conceitos do ENADE`
+  },
+  {
+    id:'p379-2024',
+    num:'Portaria nº 379/2024',
+    tema:'Reconhecimento de cursos — dezembro 2024',
+    tags:['Reconhecimento','2024'],
+    ano:2024,
+    url:'https://www.semesp.org.br/legislacao/portaria-no-379-de-17-de-dezembro-de-2024/',
+    resumo:'Portaria de reconhecimento de cursos superiores publicada em dezembro de 2024.',
+    conteudo:`PORTARIA Nº 379, DE 17 DE DEZEMBRO DE 2024
+Reconhecimento de cursos superiores do sistema federal de ensino.
+- Publicada no DOU em dezembro de 2024
+- Concede reconhecimento a cursos de graduação de diversas IES
+- Estabelece condicionantes e prazos de vigência`
+  },
+  {
+    id:'p612-2024',
+    num:'Portaria SERES/MEC nº 612/2024',
+    tema:'Regras de transição — Catálogo Nacional de Cursos Superiores de Tecnologia',
+    tags:['Tecnologia','Transição'],
+    ano:2024,
+    url:'https://www.semesp.org.br/legislacao/portaria-seres-mec-no-612-de-11-de-novembro-de-2024/',
+    resumo:'Estabelece regras de transição para adequação ao Catálogo Nacional de Cursos Superiores de Tecnologia, 4ª edição 2024.',
+    conteudo:`PORTARIA SERES/MEC Nº 612, DE 11 DE NOVEMBRO DE 2024
+Regras de transição para adequação ao Catálogo Nacional de Cursos Superiores de Tecnologia — 4ª edição 2024.
+PONTOS PRINCIPAIS:
+- Define prazos para adequação dos cursos de tecnologia ao novo catálogo
+- Estabelece denominações atualizadas de CSTs
+- Orienta sobre aditamentos necessários nos atos autorizativos
+- Complementa a Portaria nº 514/2024 que aprovou o catálogo`
+  },
+  {
+    id:'p794-2021',
+    num:'Portaria nº 794/2021',
+    tema:'Altera procedimentos de credenciamento e recredenciamento de IES',
+    tags:['Credenciamento','Alteração'],
+    ano:2021,
+    url:'https://www.semesp.org.br/legislacao/portaria-no-794-de-6-de-outubro-de-2021/',
+    resumo:'Altera a Portaria Normativa nº 20/2017 sobre procedimentos de credenciamento, recredenciamento, autorização, reconhecimento e renovação de reconhecimento de cursos superiores.',
+    conteudo:`PORTARIA Nº 794, DE 6 DE OUTUBRO DE 2021
+Altera a Portaria Normativa nº 20, de 21 de dezembro de 2017.
+PONTOS PRINCIPAIS:
+- Atualiza procedimentos específicos do processo regulatório
+- Modifica prazos de determinadas etapas
+- Adapta fluxos pós-pandemia
+- Atualiza requisitos para visitas in loco`
+  },
+  {
+    id:'nota-tecnica-50006-2015',
+    num:'Nota Técnica SERES nº 50006/2015',
+    tema:'Parâmetros para renovação de reconhecimento com base no CPC',
+    tags:['Renovação','CPC','Histórico'],
+    ano:2015,
+    url:'https://www.semesp.org.br/legislacao/53740-2/',
+    resumo:'Sistematiza parâmetros e procedimentos para renovação de reconhecimento de cursos com base no CPC 2014.',
+    conteudo:`NOTA TÉCNICA SERES Nº 50006/2015
+Parâmetros e procedimentos para renovação de reconhecimento — CPC 2014.
+PONTOS PRINCIPAIS:
+- CPC < 3: processo de renovação aberto de ofício pelo MEC
+- IES notificada para manifestar sobre Protocolo de Compromisso (60 dias)
+- Com aceite: apresentação de Plano de Melhorias
+- CPC ≥ 3: renovação automática por 5 anos
+- Define membros da Comissão de Acompanhamento
+- Base legal: Decreto nº 5.773/2006 e Portaria Normativa MEC nº 40/2007`
+  },
+  {
+    id:'p2041-2023',
+    num:'Portaria nº 2.041/2023',
+    tema:'Sobrestamento de processos de autorização EaD — cursos específicos',
+    tags:['EaD','Autorização'],
+    ano:2023,
+    url:'https://www.semesp.org.br/legislacao/portaria-no-2-041-de-29-de-novembro-de-2023/',
+    resumo:'Sobrestamento de processos de autorização de cursos superiores e de credenciamento de IES na modalidade EaD para cursos como Direito, Medicina, Psicologia, Enfermagem, entre outros.',
+    conteudo:`PORTARIA Nº 2.041, DE 29 DE NOVEMBRO DE 2023
+Sobrestamento de processos de autorização de cursos EaD.
+CURSOS COM SOBRESTAMENTO:
+Biomedicina, Ciências da Religião, Direito, Educação Física, Enfermagem, Farmácia, Fisioterapia, Fonoaudiologia, Geologia, Medicina, Nutrição, Oceanografia, Odontologia, Psicologia, Saúde Coletiva, Terapia Ocupacional e Licenciaturas.
+- Suspende novos pedidos de autorização EaD nestas áreas
+- Aplica-se a credenciamento de novas IES EaD nessas áreas
+- Publicado em 30/11/2023`
+  },
+
+  // ── DCNs ──────────────────────────────────────────────────────────────────
+  {
+    id:'dcn-computacao-2016',
+    num:'Resolução CNE/CES nº 5/2016',
+    tema:'DCN — Diretrizes Curriculares Nacionais para Computação e Sistemas de Informação',
+    tags:['DCN','Sistemas de Informação','Computação'],
+    ano:2016,
+    url:'https://portal.mec.gov.br/escola-de-gestores-da-educacao-basica/323-secretarias-112877938/orgaos-vinculados-82187207/12991-diretrizes-curriculares-cursos-de-graduacao',
+    resumo:'Institui as Diretrizes Curriculares Nacionais para os cursos de graduação na área da Computação: Ciência da Computação, Sistemas de Informação, Engenharia de Computação, Engenharia de Software e Licenciatura em Computação.',
+    conteudo:`RESOLUÇÃO CNE/CES Nº 5, DE 16 DE NOVEMBRO DE 2016
+DCN para cursos de graduação na área da Computação — inclui Sistemas de Informação.
+
+CURSOS ABRANGIDOS:
+- Bacharelado em Ciência da Computação
+- Bacharelado em Sistemas de Informação ← DIRETO AO CURSO SPTech
+- Bacharelado em Engenharia de Computação
+- Bacharelado em Engenharia de Software
+- Licenciatura em Computação
+
+PERFIL DO EGRESSO — SISTEMAS DE INFORMAÇÃO:
+- Capacidade de desenvolver, aplicar e disseminar conhecimentos em SI
+- Habilidade para modelar, projetar e implementar soluções computacionais
+- Visão sistêmica e interdisciplinar integrando TI e negócios
+- Capacidade empreendedora e de liderança técnica
+- Comprometimento com ética profissional
+
+NÚCLEO DE CONTEÚDOS OBRIGATÓRIOS:
+1. Matemática e Estatística
+2. Fundamentos de Computação
+3. Tecnologia da Computação
+4. Sistemas de Informação
+5. Complementares (ética, gestão, comunicação)
+
+ATIVIDADES COMPLEMENTARES:
+- Mínimo 5% da carga horária total
+- Monitoria, iniciação científica, extensão, participação em eventos
+
+ESTÁGIO:
+- Obrigatório: mínimo 160 horas
+- Pode ser substituído por TCC em alguns casos conforme PPC
+
+TCC:
+- Obrigatório para bacharelados
+- Modalidades: monografia, projeto, protótipo ou artigo científico
+
+CARGA HORÁRIA MÍNIMA:
+- 3.000 horas para bacharelados (conforme Resolução CNE/CES nº 2/2007)`
+  },
+  {
+    id:'dcn-computacao-parecer-2012',
+    num:'Parecer CNE/CES nº 136/2012',
+    tema:'DCN — Diretrizes para a área de Computação (Parecer base)',
+    tags:['DCN','Computação','Parecer'],
+    ano:2012,
+    url:'https://portal.mec.gov.br/escola-de-gestores-da-educacao-basica/323-secretarias-112877938/orgaos-vinculados-82187207/12991-diretrizes-curriculares-cursos-de-graduacao',
+    resumo:'Parecer que fundamenta as DCNs para a área de Computação, abrangendo Sistemas de Informação, aprovado pelo CNE/CES.',
+    conteudo:`PARECER CNE/CES Nº 136/2012 — BASE DAS DCNs DE COMPUTAÇÃO
+Fundamenta as diretrizes curriculares nacionais para a área de Computação.
+
+COMPETÊNCIAS E HABILIDADES — SISTEMAS DE INFORMAÇÃO:
+GERAIS:
+- Identificar problemas com soluções baseadas em TI
+- Tomar decisões respeitando aspectos técnicos, humanos e organizacionais
+- Comunicar-se com clareza técnica e não-técnica
+- Trabalhar em equipes multidisciplinares
+- Aprendizado contínuo e adaptação a novas tecnologias
+
+ESPECÍFICAS:
+- Analisar e modelar requisitos de sistemas de informação
+- Projetar soluções de TI integradas à estratégia organizacional
+- Gerenciar projetos e equipes de TI
+- Auditar e garantir qualidade de sistemas
+- Aplicar técnicas de gestão da informação e do conhecimento
+- Compreender aspectos legais e éticos em TI`
+  },
+  {
+    id:'res-cne-ces-2007-ch',
+    num:'Resolução CNE/CES nº 2/2007',
+    tema:'Carga horária mínima — cursos de bacharelado presenciais',
+    tags:['Carga Horária','Bacharelado'],
+    ano:2007,
+    url:'https://portal.mec.gov.br/escola-de-gestores-da-educacao-basica/323-secretarias-112877938/orgaos-vinculados-82187207/12991-diretrizes-curriculares-cursos-de-graduacao',
+    resumo:'Dispõe sobre carga horária mínima e procedimentos relativos à integralização e duração dos cursos de graduação, bacharelados, na modalidade presencial.',
+    conteudo:`RESOLUÇÃO CNE/CES Nº 2, DE 18 DE JUNHO DE 2007
+Carga horária mínima para cursos de bacharelado presenciais.
+
+TABELA DE CARGAS HORÁRIAS MÍNIMAS:
+- Ciências Agrárias: 3.600h
+- Ciências Biológicas: 3.200h
+- Ciências da Saúde: 4.000h a 8.000h
+- Ciências Exatas e da Terra: 3.000h
+- Ciências Humanas: 3.200h
+- Ciências Sociais Aplicadas: 3.000h
+- Engenharias: 3.600h
+- Linguística, Letras e Artes: 2.400h
+- COMPUTAÇÃO / SISTEMAS DE INFORMAÇÃO: 3.000h ← relevante para o curso
+
+DURAÇÃO MÍNIMA: conforme tabela por área
+DURAÇÃO MÁXIMA: 50% acima do mínimo
+INTEGRALIZAÇÃO: pode incluir atividades complementares, estágio e TCC`
+  },
+
+  // ── ENADE ─────────────────────────────────────────────────────────────────
+  {
+    id:'enade-ciclo-2025',
+    num:'Portaria MEC nº 610/2024 + Ciclo ENADE 2025',
+    tema:'Ciclo trienal ENADE — Computação e TIC avaliadas no Ano II (2026)',
+    tags:['ENADE','Ciclo','2025'],
+    ano:2024,
+    url:'https://www.semesp.org.br/legislacao/portaria-no-610-de-27-de-junho-de-2024/',
+    resumo:'Define o novo ciclo trienal do ENADE. Computação e TIC (inclui Sistemas de Informação) serão avaliadas no Ano II — próxima edição: 2026.',
+    conteudo:`PORTARIA MEC Nº 610/2024 — NOVO CICLO TRIENAL DO ENADE
+Institui o ENADE das Licenciaturas em 2024 e define o novo ciclo para todas as áreas.
+
+CICLO TRIENAL A PARTIR DE 2025:
+ANO I (2025): Educação, Artes e Humanidades, Ciências Sociais, Negócios e Direito
+ANO II (2026): Educação + COMPUTAÇÃO E TIC + Engenharias ← SISTEMAS DE INFORMAÇÃO
+ANO III (2027): Educação, Saúde, Agricultura, Serviços
+
+SISTEMAS DE INFORMAÇÃO — ENADE 2026:
+- Próxima avaliação obrigatória: 2026
+- Estudantes concluintes (último ano) são obrigados a participar
+- O resultado compõe o CPC do curso
+- CPC abaixo de 3 pode gerar processo de renovação de reconhecimento
+
+COMPOSIÇÃO DA PROVA:
+- Formação Geral: 10 questões (25% da nota)
+- Componente Específico: 30 questões (75% da nota)
+- Inclui questões discursivas e objetivas
+
+CPC — CONCEITO PRELIMINAR DE CURSO:
+Calculado após o ENADE com base em:
+- Desempenho dos estudantes no ENADE (peso 40%)
+- IDD — Indicador de Diferença entre Desempenhos (peso 30%)
+- Corpo Docente: titulação e regime (peso 15%)
+- Infraestrutura e organização didático-pedagógica (peso 15%)`
+  },
+  {
+    id:'enade-portaria-840-2018',
+    num:'Portaria INEP nº 840/2018',
+    tema:'Procedimentos do INEP para avaliação de IES, cursos e desempenho de estudantes',
+    tags:['ENADE','INEP','Avaliação'],
+    ano:2018,
+    url:'https://www.semesp.org.br/legislacao/',
+    resumo:'Dispõe sobre os procedimentos de competência do INEP referentes à avaliação de instituições de educação superior, de cursos de graduação e de desempenho acadêmico de estudantes.',
+    conteudo:`PORTARIA INEP Nº 840, DE 24 DE AGOSTO DE 2018
+Procedimentos do INEP para avaliação de IES e cursos.
+
+INSTRUMENTOS DE AVALIAÇÃO:
+1. ENADE — Exame Nacional de Desempenho dos Estudantes
+2. Avaliação in loco de cursos (reconhecimento e renovação)
+3. Avaliação institucional (credenciamento e recredenciamento)
+4. CPC — Conceito Preliminar de Curso
+5. IGC — Índice Geral de Cursos
+6. CC — Conceito de Curso (após visita in loco)
+7. CI — Conceito Institucional
+
+COMISSÕES DE AVALIAÇÃO:
+- Compostas por professores cadastrados no BASis (Banco de Avaliadores)
+- Mínimo 2 avaliadores por visita de curso
+- Avaliadores devem ter titulação mínima de mestre
+- Impedimentos: vínculo atual ou recente com a IES avaliada
+
+VISITA IN LOCO:
+- Duração: geralmente 2 dias
+- Avaliação das 3 Dimensões do Instrumento
+- Resultado expresso em conceito de 1 a 5
+- Relatório disponibilizado à IES após a visita`
+  },
+  {
+    id:'enade-matriz-computacao-2024',
+    num:'Portaria INEP nº 261/2024',
+    tema:'Matriz de Referência ENADE — Licenciatura em Computação 2024',
+    tags:['ENADE','Computação','Matriz'],
+    ano:2024,
+    url:'https://abmes.org.br/public/legislacoes/detalhe/4810/portaria-inep-n-261',
+    resumo:'Dispõe sobre a Matriz de Referência do componente específico da Licenciatura em Computação no âmbito do ENADE, a partir da edição 2024.',
+    conteudo:`PORTARIA INEP Nº 261, DE 28 DE JUNHO DE 2024
+Matriz de Referência ENADE — Licenciatura em Computação 2024.
+
+EIXOS AVALIADOS:
+1. Fundamentos Teóricos da Computação
+   - Algoritmos e estruturas de dados
+   - Linguagens de programação
+   - Arquitetura de computadores
+   - Sistemas operacionais e redes
+
+2. Tecnologias e Ferramentas
+   - Desenvolvimento de software
+   - Banco de dados
+   - Segurança da informação
+   - Computação em nuvem
+
+3. Integração TI e Organizações
+   - Gestão de sistemas de informação
+   - Governança de TI
+   - Transformação digital
+   - Projetos de TI
+
+4. Formação Humanística (Formação Geral)
+   - Ética e cidadania
+   - Diversidade e sociedade
+   - Comunicação e linguagem`
+  },
+  {
+    id:'sinaes-lei-10861',
+    num:'Lei nº 10.861/2004 — SINAES',
+    tema:'Sistema Nacional de Avaliação da Educação Superior — base legal de todo o processo',
+    tags:['SINAES','Lei','Base Legal'],
+    ano:2004,
+    url:'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.861.htm',
+    resumo:'Institui o Sistema Nacional de Avaliação da Educação Superior (SINAES), base legal de toda avaliação, reconhecimento e credenciamento de IES e cursos no Brasil.',
+    conteudo:`LEI Nº 10.861, DE 14 DE ABRIL DE 2004
+Institui o Sistema Nacional de Avaliação da Educação Superior — SINAES.
+
+OBJETIVOS DO SINAES:
+- Identificar mérito e valor das IES, cursos e desempenho dos estudantes
+- Promover melhoria da qualidade da educação superior
+- Orientar a expansão do sistema
+- Subsidiar processos de regulação e supervisão
+
+COMPONENTES:
+1. Avaliação das Instituições de Educação Superior (AVALIES)
+2. Avaliação dos Cursos de Graduação (ACG)
+3. Avaliação do Desempenho dos Estudantes (ENADE)
+
+INSTRUMENTOS:
+- Autoavaliação institucional (CPA obrigatória em toda IES)
+- Avaliação externa por comissões do INEP
+- ENADE para todos os cursos em ciclo definido pelo MEC
+- Instrumentos de informação (censo, CPC, IGC)
+
+CONSEQUÊNCIAS REGULATÓRIAS:
+- CPC ou CC insatisfatório (< 3): protocolo de compromisso
+- Descumprimento do protocolo: suspensão/extinção do curso
+- IGC insatisfatório: recredenciamento condicionado
+
+CPA — Comissão Própria de Avaliação:
+- Obrigatória em toda IES (Art. 11)
+- Conduz autoavaliação institucional
+- Deve incluir representantes de todos os segmentos
+- Relatório anual enviado ao INEP`
+  },
+  {
+    id:'decreto-5773-2006',
+    num:'Decreto nº 5.773/2006',
+    tema:'Regulação, supervisão e avaliação da educação superior — base do e-MEC',
+    tags:['Decreto','e-MEC','Regulação'],
+    ano:2006,
+    url:'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/decreto/d5773.htm',
+    resumo:'Dispõe sobre o exercício das funções de regulação, supervisão e avaliação de instituições de educação superior e cursos superiores de graduação no sistema federal de ensino.',
+    conteudo:`DECRETO Nº 5.773, DE 9 DE MAIO DE 2006
+Regulação, supervisão e avaliação da educação superior — base legal do e-MEC.
+
+ATOS AUTORIZATIVOS:
+- Credenciamento de IES
+- Recredenciamento de IES
+- Autorização de curso
+- Reconhecimento de curso ← processo da SPTech
+- Renovação de reconhecimento de curso
+
+PROCESSO DE RECONHECIMENTO (Arts. 35-40):
+1. Solicitação pela IES no e-MEC (quando atingir 50% da carga horária)
+2. Análise documental pela SERES/MEC
+3. Avaliação in loco pelo INEP
+4. Deliberação pela SESu/SERES
+5. Publicação do ato no DOU
+
+PRAZO PARA SOLICITAR RECONHECIMENTO:
+- Até o final do primeiro período letivo do último ano do curso
+- Antes de completar 75% da carga horária (recomendado)
+
+PROTOCOLO DE COMPROMISSO:
+- Firmado quando avaliação resulta em conceito insatisfatório
+- Prazo máximo de cumprimento: 1 ano prorrogável por igual período
+- Descumprimento pode resultar em suspensão do processo seletivo`
+  },
+  {
+    id:'portaria-514-2024',
+    num:'Portaria MEC nº 514/2024',
+    tema:'Catálogo Nacional de Cursos Superiores de Tecnologia — 4ª edição 2024',
+    tags:['CST','Tecnologia','Catálogo'],
+    ano:2024,
+    url:'https://www.semesp.org.br/legislacao/',
+    resumo:'Aprova o Catálogo Nacional de Cursos Superiores de Tecnologia (CNCST), 4ª edição 2024, que aprimora e fortalece os Cursos Superiores de Tecnologia.',
+    conteudo:`PORTARIA MEC Nº 514, DE 4 DE JUNHO DE 2024
+Aprova o Catálogo Nacional de Cursos Superiores de Tecnologia — 4ª edição 2024.
+
+OBJETIVO:
+Atualizar denominações, cargas horárias e perfis de egresso dos CSTs para acompanhar demandas do setor produtivo e da sociedade.
+
+EIXO TECNOLÓGICO — INFORMAÇÃO E COMUNICAÇÃO (relevante para SPTech):
+Cursos incluídos:
+- Análise e Desenvolvimento de Sistemas
+- Banco de Dados
+- Ciência de Dados
+- Desenvolvimento de Software Multiplataforma
+- Gestão da Tecnologia da Informação
+- Inteligência Artificial (novo)
+- Redes de Computadores
+- Segurança da Informação
+- Sistemas para Internet
+
+CARGA HORÁRIA MÍNIMA CSTs: 1.600 a 2.400 horas (varia por curso)
+DURAÇÃO TÍPICA: 2 a 3 anos
+
+ADEQUAÇÃO OBRIGATÓRIA:
+IES com cursos de tecnologia precisam adequar denominações e PPCs
+ao novo catálogo conforme regras de transição da Portaria SERES nº 612/2024`
+  },
+];
+
+// ── Estado ────────────────────────────────────────────────────────────────────
+let apiKey='', ctxAtual=null, hist=[];
+
+// ── Renderizar lista ──────────────────────────────────────────────────────────
+function renderLista(lista){
+  const el=document.getElementById('portariasList');
+  el.innerHTML=lista.map(p=>`
+    <div class="portaria-item" id="item-${p.id}" onclick="selecionarPortaria('${p.id}')">
+      <div class="num">${p.num}</div>
+      <div class="tema">${p.tema}</div>
+      <div class="meta">
+        <span>${p.ano}</span>
+        ${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function filtrarLista(q){
+  const txt=q.toLowerCase();
+  const filtradas=PORTARIAS.filter(p=>
+    p.num.toLowerCase().includes(txt)||
+    p.tema.toLowerCase().includes(txt)||
+    p.tags.some(t=>t.toLowerCase().includes(txt))||
+    String(p.ano).includes(txt)
+  );
+  renderLista(filtradas);
+}
+
+function selecionarPortaria(id){
+  document.querySelectorAll('.portaria-item').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('item-'+id);
+  if(el) el.classList.add('active');
+  ctxAtual=PORTARIAS.find(p=>p.id===id);
+  if(!ctxAtual) return;
+  const b=document.getElementById('ctxBanner');
+  document.getElementById('ctxTitle').textContent=ctxAtual.num;
+  document.getElementById('ctxDesc').textContent=ctxAtual.resumo.substring(0,100)+'...';
+  b.classList.remove('hidden');
+  addMsg('ai', `📄 Contexto carregado: <strong>${esc(ctxAtual.num)}</strong><br><small style="color:var(--muted)">${esc(ctxAtual.resumo)}</small><br><br>Faça sua pergunta sobre esta portaria ou peça um resumo completo.`,
+    [{label:'Abrir no SEMESP', url:ctxAtual.url}]);
+}
+
+function abrirPortaria(){
+  if(ctxAtual) window.open(ctxAtual.url,'_blank');
+}
+
+function limparCtx(){
+  ctxAtual=null;
+  document.getElementById('ctxBanner').classList.add('hidden');
+  document.querySelectorAll('.portaria-item').forEach(el=>el.classList.remove('active'));
+}
+
+// ── Config ────────────────────────────────────────────────────────────────────
+function toggleCfg(){
+  const p=document.getElementById('cfgPanel');
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+function saveCfg(){
+  apiKey=document.getElementById('cKey').value.trim();
+  const st=document.getElementById('cfgMsg');
+  if(!apiKey){st.style.color='#ef4444';st.textContent='⚠ Insira a API Key';return;}
+  st.style.color='#10b981';st.textContent='✓ Conectado!';
+  document.getElementById('statusDot').style.background='#f59e0b';
+  document.getElementById('statusDot').style.boxShadow='0 0 8px #f59e0b';
+  setTimeout(()=>document.getElementById('cfgPanel').style.display='none',800);
+}
+
+// ── Claude API ────────────────────────────────────────────────────────────────
+async function askClaude(query){
+  const portariasContext = ctxAtual
+    ? `PORTARIA SELECIONADA PELO USUÁRIO:\n${ctxAtual.conteudo}\nURL: ${ctxAtual.url}`
+    : `PORTARIAS DISPONÍVEIS NO REPOSITÓRIO:\n${PORTARIAS.map(p=>p.num+': '+p.resumo).join('\n')}`;
+
+  const sys=`Você é um especialista em legislação de educação superior brasileira, especializado nas portarias e normas do MEC/INEP catalogadas pelo SEMESP.
+
+SEU CONHECIMENTO INCLUI:
+- Portarias de reconhecimento, credenciamento e renovação de cursos superiores
+- Instrumentos de Avaliação do INEP (Dimensões 1, 2 e 3)
+- Procedimentos do e-MEC
+- Conceito Preliminar de Curso (CPC) e ENADE
+- SINAES — Sistema Nacional de Avaliação da Educação Superior
+
+REGRAS:
+1. Responda SEMPRE em português brasileiro
+2. Seja preciso e cite números de portarias/artigos quando relevante
+3. Se não souber algo com certeza, indique a fonte onde buscar
+4. Use linguagem técnica mas acessível
+5. Máximo 5 parágrafos por resposta
+
+${portariasContext}`;
+
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      system:sys,
+      messages:[...hist.slice(-6),{role:'user',content:query}]
+    })
+  });
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'Erro na API');}
+  return(await r.json()).content?.[0]?.text||'Sem resposta.';
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────────
+function addMsg(role,html,links=[]){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className=`row ${role}`;
+  const init=role==='ai'?'AI':'EU';
+  const lh=links.length?`<div class="src-links">${links.map(l=>
+    `<a class="src-link" href="${l.url}" target="_blank">📄 ${esc(l.label)}</a>`
+  ).join('')}</div>`:'';
+  d.innerHTML=`<div class="av">${init}</div><div class="bwrap"><div class="bub">${html}</div>${lh}</div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+
+function addTyping(){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='typing-row';d.id='typ';
+  d.innerHTML=`<div class="av" style="width:30px;height:30px;border-radius:50%;background:var(--acc);color:#000;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">AI</div>
+  <div class="typing-bub">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="sts" id="sts">🤖 Consultando legislação...</div>
+  </div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function setSts(t){const e=document.getElementById('sts');if(e)e.textContent=t;}
+function rmTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+async function send(){
+  const inp=document.getElementById('inp');
+  const q=inp.value.trim();if(!q)return;
+  document.getElementById('sendBtn').disabled=true;
+  inp.value='';inp.style.height='auto';
+  addMsg('me',esc(q));
+  hist.push({role:'user',content:q});
+  addTyping();
+  try{
+    let ans;
+    if(apiKey){
+      setSts('🤖 Consultando Claude...');
+      ans=await askClaude(q);
+    }else{
+      ans='⚠️ Configure a <strong>API Key</strong> clicando em ⚙ API Key no topo para obter respostas do Claude.\n\nEnquanto isso, use o painel lateral para navegar pelas portarias e acessar os documentos originais no SEMESP.';
+    }
+    hist.push({role:'assistant',content:ans});
+    rmTyping();
+    const links=ctxAtual?[{label:ctxAtual.num,url:ctxAtual.url}]:[];
+    addMsg('ai',fmt(ans),links);
+  }catch(e){
+    rmTyping();
+    addMsg('ai',`⚠️ <strong>Erro:</strong> ${esc(e.message)}`);
+  }
+  document.getElementById('sendBtn').disabled=false;
+  inp.focus();
+}
+
+function fmt(t){
+  return esc(t)
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/`(.*?)`/g,'<code>$1</code>')
+    .replace(/\n/g,'<br>');
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderLista(PORTARIAS);
+</script>
+</body>
+</html>
